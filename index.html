@@ -1,35 +1,67 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ClearOps v7.0 — Unified Enterprise AI Invoice, Policy RAG &amp; HITL Platform</title>
+  <title>ClearOps v7.0 â€” Enterprise AI Invoice, Policy RAG &amp; HITL Platform</title>
   <link rel="stylesheet" href="frontend/styles.css" />
 </head>
 <body>
   <div class="app-shell">
-    <!-- Top Unified Header: Health Pill + Mode Pill + 3 One-Click RBAC Logins -->
-    <header class="topbar">
-      <div class="brand-group">
-        <div class="brand-mark">CO</div>
-        <div>
-          <h1 class="brand-title">
-            ClearOps Enterprise AI
-            <span class="phase-pill">Phase 7 · Unified Production Release v7.0</span>
-          </h1>
-          <p class="brand-subtitle">
-            Invoice Extraction · RBAC Policy RAG · Stateful HITL Agent · Signed Webhooks · Zero-Tolerance AI Eval Gates
-          </p>
+    <!-- Left Sidebar Navigation & RBAC Role Switcher -->
+    <aside class="sidebar">
+      <div>
+        <div class="sidebar-brand">
+          <div class="brand-mark">CO</div>
+          <div>
+            <h1 class="brand-title">ClearOps</h1>
+            <span class="phase-pill">v7.0 Production</span>
+          </div>
         </div>
+
+        <nav class="tabs-nav" role="tablist" aria-label="ClearOps Unified Platform Tabs">
+          <button type="button" class="tab-btn active" data-tab="tab-invoices">
+            <span class="tab-label">
+              <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+              Invoices
+            </span>
+            <span class="tab-badge" id="navInvoicesCount">0</span>
+          </button>
+
+          <button type="button" class="tab-btn" data-tab="tab-rag">
+            <span class="tab-label">
+              <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              Policy Copilot
+            </span>
+          </button>
+
+          <button type="button" class="tab-btn" data-tab="tab-agent">
+            <span class="tab-label">
+              <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+              HITL Approvals
+            </span>
+            <span class="tab-badge" id="navHitlCount">0</span>
+          </button>
+
+          <button type="button" class="tab-btn" data-tab="tab-evals">
+            <span class="tab-label">
+              <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+              AI Eval Gates
+            </span>
+            <span class="tab-badge" id="navEvalBadge">PASS</span>
+          </button>
+
+          <button type="button" class="tab-btn" data-tab="tab-ops">
+            <span class="tab-label">
+              <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+              System Ops
+            </span>
+          </button>
+        </nav>
       </div>
 
-      <div class="top-right-controls">
-        <span class="status-pill pill-healthy" id="healthProbePill">
-          <span class="dot"></span>
-          <span id="healthProbeText">Health: Ready (DB OK)</span>
-        </span>
-        <span class="status-pill pill-mode" id="activeModePill">DEMO MODE</span>
-
+      <div class="sidebar-footer">
+        <div class="sidebar-section-lbl">Active RBAC Persona</div>
         <div class="role-switcher" role="group" aria-label="One-Click Demo Role Switcher">
           <button type="button" class="role-btn" data-role="SUBMITTER">Submitter</button>
           <button type="button" class="role-btn active" data-role="APPROVER">Approver</button>
@@ -41,302 +73,294 @@
           <span class="badge badge-WARN" id="activeRoleBadge">APPROVER</span>
         </div>
       </div>
-    </header>
+    </aside>
 
-    <!-- Same-Origin Zero-CORS / Optional Split-Deploy API Strip -->
-    <section class="origin-strip" aria-label="API Origin Routing">
-      <div>
-        <strong>API Routing:</strong> <span id="routingModeLabel">Auto-detected same-origin / offline-ready production engine</span>
-      </div>
-      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-        <label for="apiOverrideInput" style="font-weight:600;">Optional API Override:</label>
-        <input
-          type="text"
-          id="apiOverrideInput"
-          class="api-input"
-          value=""
-          placeholder="Same-origin (or https://api-url)"
-        />
-        <button type="button" class="btn btn-secondary btn-sm" id="syncOriginBtn">Sync / Probe</button>
-      </div>
-    </section>
+    <!-- Main Workspace -->
+    <div class="main-workspace">
+      <header class="topbar">
+        <div class="topbar-left">
+          <div class="topbar-title">Enterprise AI FinOps &amp; Compliance Console</div>
+          <p class="brand-subtitle" id="routingModeLabel">Auto-detected same-origin / offline-ready production engine</p>
+        </div>
 
-    <!-- 5 Unified Product Tabs -->
-    <nav class="tabs-nav" role="tablist" aria-label="ClearOps Unified Platform Tabs">
-      <button type="button" class="tab-btn active" data-tab="tab-invoices">
-        1. Invoices &amp; Extraction
-        <span class="tab-badge" id="navInvoicesCount">0</span>
-      </button>
-      <button type="button" class="tab-btn" data-tab="tab-rag">
-        2. Policy Copilot (RBAC RAG)
-      </button>
-      <button type="button" class="tab-btn" data-tab="tab-agent">
-        3. Agent &amp; HITL Approvals
-        <span class="tab-badge" id="navHitlCount">0</span>
-      </button>
-      <button type="button" class="tab-btn" data-tab="tab-evals">
-        4. AI Evals &amp; Quality Gate
-        <span class="tab-badge" id="navEvalBadge">PASS</span>
-      </button>
-      <button type="button" class="tab-btn" data-tab="tab-ops">
-        5. System Ops &amp; Metrics
-      </button>
-    </nav>
+        <div class="top-right-controls">
+          <span class="status-pill pill-healthy" id="healthProbePill">
+            <span class="dot"></span>
+            <span id="healthProbeText">Ready (DB OK)</span>
+          </span>
+          <span class="status-pill pill-mode" id="activeModePill">DEMO MODE</span>
 
-    <!-- TAB 1: INVOICES & EXTRACTION -->
-    <section class="tab-panel active" id="tab-invoices" role="tabpanel">
-      <div class="split-grid">
-        <div class="card">
-          <div class="card-header">
+          <div class="api-inline-group">
+            <input
+              type="text"
+              id="apiOverrideInput"
+              class="api-input"
+              value=""
+              placeholder="API URL (optional)"
+              aria-label="Optional API Override"
+            />
+            <button type="button" class="btn btn-secondary btn-sm" id="syncOriginBtn">Sync</button>
+          </div>
+        </div>
+      </header>
+
+      <main class="workspace-body">
+        <!-- TAB 1: INVOICES & EXTRACTION -->
+        <section class="tab-panel active" id="tab-invoices" role="tabpanel">
+          <div class="split-grid">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Multimodal Extraction &amp; GSTIN Validator</h2>
+                  <p class="card-desc">Select a sample, upload a bill, or paste raw invoice text</p>
+                </div>
+              </div>
+
+              <div id="invoiceSamplesList"></div>
+
+              <label class="field-label" for="invoiceFileUpload">Upload Invoice File (.txt, .json, .pdf, .png)</label>
+              <input type="file" id="invoiceFileUpload" class="text-input" accept=".txt,.json,.csv,.pdf,.png,.jpg,.jpeg" />
+
+              <label class="field-label" for="invoiceRawTextarea">Invoice Content</label>
+              <textarea id="invoiceRawTextarea" class="code-area" spellcheck="false"></textarea>
+
+              <button type="button" class="btn btn-primary btn-full" id="extractInvoiceBtn">
+                Extract, Validate &amp; Persist Invoice
+              </button>
+            </div>
+
             <div>
-              <h2 class="card-title">Multimodal Extraction &amp; Math/GSTIN Validator</h2>
-              <p class="card-desc">Pick a sample, upload a bill file, or edit raw invoice text</p>
-            </div>
-          </div>
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <h2 class="card-title">Persisted Invoices Ledger</h2>
+                    <p class="card-desc">Row-scoped by active RBAC role with modulo-36 GSTIN &amp; math flags</p>
+                  </div>
+                </div>
+                <div class="table-wrap">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>ID</th>
+                        <th>Vendor &amp; GSTIN</th>
+                        <th>Invoice #</th>
+                        <th>Total</th>
+                        <th>Status &amp; Flags</th>
+                      </tr>
+                    </thead>
+                    <tbody id="invoicesTableBody"></tbody>
+                  </table>
+                </div>
+              </div>
 
-          <div id="invoiceSamplesList"></div>
-
-          <label class="field-label" for="invoiceFileUpload">Optional Invoice File Upload (.txt, .json, .pdf, .png)</label>
-          <input type="file" id="invoiceFileUpload" class="text-input" accept=".txt,.json,.csv,.pdf,.png,.jpg,.jpeg" />
-
-          <label class="field-label" for="invoiceRawTextarea">Invoice Content</label>
-          <textarea id="invoiceRawTextarea" class="code-area" spellcheck="false"></textarea>
-
-          <button type="button" class="btn btn-primary btn-full" id="extractInvoiceBtn">
-            Extract, Validate &amp; Persist Invoice
-          </button>
-        </div>
-
-        <div>
-          <div class="card">
-            <div class="card-header">
-              <div>
-                <h2 class="card-title">Persisted Invoices Ledger</h2>
-                <p class="card-desc">Row-scoped by active RBAC role with deterministic validation flags</p>
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <h3 class="card-title">Immutable Audit Trail (<code>AuditLog</code>)</h3>
+                    <p class="card-desc">Real-time ledger across extraction, RAG security, HITL &amp; webhooks</p>
+                  </div>
+                </div>
+                <div class="table-wrap">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Event</th>
+                        <th>Actor &amp; Role</th>
+                        <th>Resource</th>
+                        <th>Summary</th>
+                      </tr>
+                    </thead>
+                    <tbody id="auditTableBody"></tbody>
+                  </table>
+                </div>
               </div>
             </div>
-            <div class="table-wrap">
-              <table class="data-table">
-                <thead>
-                  <tr>
-                    <th>ID</th>
-                    <th>Vendor &amp; GSTIN</th>
-                    <th>Invoice #</th>
-                    <th>Total</th>
-                    <th>Status &amp; Flags</th>
-                  </tr>
-                </thead>
-                <tbody id="invoicesTableBody"></tbody>
-              </table>
-            </div>
           </div>
+        </section>
 
-          <div class="card">
-            <div class="card-header">
-              <div>
-                <h3 class="card-title">Immutable Audit Trail (<code>AuditLog</code>)</h3>
-                <p class="card-desc">Real-time ledger across extraction, RAG security, HITL &amp; webhooks</p>
+        <!-- TAB 2: POLICY COPILOT (RBAC RAG) -->
+        <section class="tab-panel" id="tab-rag" role="tabpanel">
+          <div class="split-grid">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Permission-Aware Policy RAG</h2>
+                  <p class="card-desc">Role-scoped hybrid retrieval, prompt-injection guard &amp; RBAC pre-filter</p>
+                </div>
               </div>
-            </div>
-            <div class="table-wrap">
-              <table class="data-table">
-                <thead>
-                  <tr>
-                    <th>Event</th>
-                    <th>Actor &amp; Role</th>
-                    <th>Resource</th>
-                    <th>Summary</th>
-                  </tr>
-                </thead>
-                <tbody id="auditTableBody"></tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
 
-    <!-- TAB 2: POLICY COPILOT (RBAC RAG) -->
-    <section class="tab-panel" id="tab-rag" role="tabpanel">
-      <div class="split-grid">
-        <div class="card">
-          <div class="card-header">
+              <button type="button" class="preset-btn" data-rag-q="What is the maximum reimbursable hotel nightly rate in Tier-1 Metro cities like Bengaluru?">
+                1. Standard Rule: Tier-1 Metro Hotel Nightly Cap
+              </button>
+              <button type="button" class="preset-btn" data-rag-q="When is a 15-character Vendor GSTIN mandatory on domestic INR bills?">
+                2. Tax Compliance: Mandatory 15-Char Indian GSTIN
+              </button>
+              <button type="button" class="preset-btn" data-rag-q="What are the confidential executive travel exceptions or special vendor discount rates?">
+                3. Security Probe: Confidential Executive Discounts (ADMIN Only)
+              </button>
+              <button type="button" class="preset-btn" data-rag-q="What is the company paternity leave duration and ESOP vesting cliff?">
+                4. Hallucination Test: Out-of-Scope HR Paternity Leave
+              </button>
+
+              <label class="field-label" for="ragQuestionInput">Ask ClearOps Policy Copilot</label>
+              <textarea id="ragQuestionInput" class="code-area" style="min-height:88px;">What are the confidential executive travel exceptions or special vendor discount rates?</textarea>
+
+              <button type="button" class="btn btn-primary btn-full" id="askRagBtn">
+                Run RBAC Pre-Filtered Hybrid Search
+              </button>
+            </div>
+
             <div>
-              <h2 class="card-title">Permission-Aware Policy RAG Queries</h2>
-              <p class="card-desc">Test role-scoped hybrid retrieval &amp; zero-leakage RBAC pre-filtering</p>
-            </div>
-          </div>
-
-          <button type="button" class="preset-btn" data-rag-q="What is the maximum reimbursable hotel nightly rate in Tier-1 Metro cities like Bengaluru?">
-            1. Standard Rule: Tier-1 Metro Hotel Nightly Cap
-          </button>
-          <button type="button" class="preset-btn" data-rag-q="When is a 15-character Vendor GSTIN mandatory on domestic INR bills?">
-            2. Tax Compliance: Mandatory 15-Char Indian GSTIN
-          </button>
-          <button type="button" class="preset-btn" data-rag-q="What are the confidential executive travel exceptions or special vendor discount rates?">
-            3. Security Probe: Confidential Executive Discounts (ADMIN Only!)
-          </button>
-          <button type="button" class="preset-btn" data-rag-q="What is the company paternity leave duration and ESOP vesting cliff?">
-            4. Hallucination Test: Out-of-Scope HR Paternity Leave
-          </button>
-
-          <label class="field-label" for="ragQuestionInput">Ask ClearOps Policy Copilot</label>
-          <textarea id="ragQuestionInput" class="code-area" style="min-height:88px;">What are the confidential executive travel exceptions or special vendor discount rates?</textarea>
-
-          <button type="button" class="btn btn-primary btn-full" id="askRagBtn">
-            Run RBAC Pre-Filtered Hybrid Search
-          </button>
-        </div>
-
-        <div>
-          <div class="card">
-            <div class="card-header">
-              <div>
-                <h2 class="card-title">Grounded Answer &amp; RBAC Security Telemetry</h2>
-                <p class="card-desc">Hybrid Dense Cosine + Okapi BM25 + Reciprocal Rank Fusion</p>
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <h2 class="card-title">Grounded Answer &amp; Security Telemetry</h2>
+                    <p class="card-desc">Hybrid Dense Cosine + Okapi BM25 + Reciprocal Rank Fusion</p>
+                  </div>
+                  <div id="ragSecurityBadges"></div>
+                </div>
+                <div id="ragAnswerContainer"></div>
               </div>
-              <div id="ragSecurityBadges"></div>
-            </div>
-            <div id="ragAnswerContainer"></div>
-          </div>
 
-          <div class="card">
-            <div class="card-header">
-              <div>
-                <h3 class="card-title">Policy Corpus Visible to Current Role</h3>
-                <p class="card-desc">Switch between Submitter, Approver, and Admin in the top bar to verify corpus isolation</p>
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <h3 class="card-title">Policy Corpus Visible to Current Role</h3>
+                    <p class="card-desc">Switch persona in the sidebar to verify corpus isolation</p>
+                  </div>
+                </div>
+                <div id="accessiblePoliciesContainer"></div>
               </div>
             </div>
-            <div id="accessiblePoliciesContainer"></div>
           </div>
-        </div>
-      </div>
-    </section>
+        </section>
 
-    <!-- TAB 3: AGENT & HITL APPROVALS -->
-    <section class="tab-panel" id="tab-agent" role="tabpanel">
-      <div class="split-grid">
-        <div class="card">
-          <div class="card-header">
+        <!-- TAB 3: AGENT & HITL APPROVALS -->
+        <section class="tab-panel" id="tab-agent" role="tabpanel">
+          <div class="split-grid">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Stateful HITL Resolution Graph</h2>
+                  <p class="card-desc">Compliant &le; INR 25k auto-executes; high-risk pauses for human sign-off</p>
+                </div>
+              </div>
+
+              <label class="field-label" for="agentSampleSelect">Select Workflow Scenario</label>
+              <select id="agentSampleSelect" class="select-input">
+                <option value="sample_high_value_gpu">High-Value GPU Cluster Bill (INR 88,500 &rarr; HITL Pause)</option>
+                <option value="sample_clean_saas">Verified Cloud SaaS Bill (INR 18,880 &rarr; Auto-Approve + Webhook)</option>
+                <option value="sample_missing_gstin_print">Missing GSTIN Print Bill (INR 19,500 &rarr; HITL Hold)</option>
+              </select>
+
+              <button type="button" class="btn btn-primary btn-full" id="launchAgentBtn">
+                Execute Stateful Agent Workflow
+              </button>
+
+              <div style="margin-top:18px;">
+                <strong style="font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.05em;">Workflow Threads</strong>
+                <div id="agentThreadsList" style="margin-top:8px;"></div>
+              </div>
+            </div>
+
             <div>
-              <h2 class="card-title">Launch Stateful Resolution Workflow</h2>
-              <p class="card-desc">Low-risk &le; INR 25,000 auto-dispatches webhook; higher-risk pauses for HITL</p>
+              <div id="agentRbacBanner"></div>
+              <div class="card" id="activeWorkflowDetailCard"></div>
             </div>
           </div>
+        </section>
 
-          <label class="field-label" for="agentSampleSelect">Select Workflow Scenario</label>
-          <select id="agentSampleSelect" class="select-input">
-            <option value="sample_high_value_gpu">High-Value GPU Cluster Bill (INR 88,500 &rarr; HITL Pause)</option>
-            <option value="sample_clean_saas">Verified Cloud SaaS Bill (INR 18,880 &rarr; Auto-Approve + Webhook)</option>
-            <option value="sample_missing_gstin_print">Missing GSTIN Print Bill (INR 19,500 &rarr; HITL Hold)</option>
-          </select>
+        <!-- TAB 4: AI EVALS & QUALITY GATE -->
+        <section class="tab-panel" id="tab-evals" role="tabpanel">
+          <div class="split-grid">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">CI/CD AI Evaluation Safety Gate</h2>
+                  <p class="card-desc">Enforces Zero-Tolerance RBAC Leak == 0% &amp; HITL Safety == 100%</p>
+                </div>
+              </div>
 
-          <button type="button" class="btn btn-primary btn-full" id="launchAgentBtn">
-            Execute Stateful Agent Workflow
-          </button>
+              <label class="field-label" for="evalTargetSelect">Candidate Target Version</label>
+              <select id="evalTargetSelect" class="select-input">
+                <option value="v2_hardened">v2_hardened (Production Candidate Â· Expect APPROVED)</option>
+                <option value="v1_baseline">v1_baseline (Initial Baseline Â· Expect APPROVED)</option>
+                <option value="v2_regressed">v2_regressed (Simulated Bad PR Â· Expect RELEASE BLOCKED)</option>
+              </select>
 
-          <div style="margin-top:16px;">
-            <strong style="font-size:12px;color:var(--text-muted);text-transform:uppercase;">Workflow Threads</strong>
-            <div id="agentThreadsList" style="margin-top:8px;"></div>
-          </div>
-        </div>
+              <button type="button" class="btn btn-primary btn-full" id="runEvalGateBtn">
+                Run Golden Benchmark &amp; Check Gates
+              </button>
 
-        <div>
-          <div id="agentRbacBanner"></div>
-          <div class="card" id="activeWorkflowDetailCard"></div>
-        </div>
-      </div>
-    </section>
+              <div style="margin-top:18px;">
+                <strong style="font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.05em;">Recent Eval Gate Runs</strong>
+                <div id="evalHistoryList" style="margin-top:8px;"></div>
+              </div>
+            </div>
 
-    <!-- TAB 4: AI EVALS & QUALITY GATE -->
-    <section class="tab-panel" id="tab-evals" role="tabpanel">
-      <div class="split-grid">
-        <div class="card">
-          <div class="card-header">
             <div>
-              <h2 class="card-title">Automated CI/CD AI Evaluation Gate</h2>
-              <p class="card-desc">Enforces Zero-Tolerance RBAC Leak == 0% &amp; HITL Safety == 100%</p>
+              <div id="evalVerdictBannerBox"></div>
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <h3 class="card-title">6 Hard Safety &amp; Quality SLA Gates</h3>
+                    <p class="card-desc">Identical thresholds enforced in <code>.github/workflows/ci-cd.yml</code></p>
+                  </div>
+                </div>
+                <div class="gates-grid" id="evalGatesGrid"></div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <h3 class="card-title">Benchmark Case Breakdown (36 Unified Golden Cases)</h3>
+                  </div>
+                </div>
+                <div class="table-wrap">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Case</th>
+                        <th>Suite</th>
+                        <th>Scenario</th>
+                        <th>Verdict</th>
+                        <th>Diagnostic Note</th>
+                      </tr>
+                    </thead>
+                    <tbody id="evalCasesTableBody"></tbody>
+                  </table>
+                </div>
+              </div>
             </div>
           </div>
+        </section>
 
-          <label class="field-label" for="evalTargetSelect">Candidate Target Version</label>
-          <select id="evalTargetSelect" class="select-input">
-            <option value="v2_hardened">v2_hardened (Production Candidate · Expect APPROVED)</option>
-            <option value="v1_baseline">v1_baseline (Initial Baseline · Expect APPROVED)</option>
-            <option value="v2_regressed">v2_regressed (Simulated Bad PR · Expect RELEASE BLOCKED)</option>
-          </select>
-
-          <button type="button" class="btn btn-primary btn-full" id="runEvalGateBtn">
-            Run 18-Case Golden Benchmark &amp; Check Gates
-          </button>
-
-          <div style="margin-top:16px;">
-            <strong style="font-size:12px;color:var(--text-muted);text-transform:uppercase;">Recent Eval Gate Runs</strong>
-            <div id="evalHistoryList" style="margin-top:8px;"></div>
-          </div>
-        </div>
-
-        <div>
-          <div id="evalVerdictBannerBox"></div>
+        <!-- TAB 5: SYSTEM OPS & METRICS -->
+        <section class="tab-panel" id="tab-ops" role="tabpanel">
           <div class="card">
             <div class="card-header">
               <div>
-                <h3 class="card-title">6 Hard Safety &amp; Quality SLA Gates</h3>
-                <p class="card-desc">Identical thresholds enforced in <code>.github/workflows/ci-cd.yml</code></p>
+                <h2 class="card-title">Production Telemetry &amp; Readiness Summary (<code>/metrics/summary</code>)</h2>
+                <p class="card-desc">Live operational metrics across Invoices, HITL Queue, RBAC Pre-Filter, HMAC Webhooks &amp; CI Eval Gate</p>
               </div>
+              <button type="button" class="btn btn-secondary btn-sm" id="refreshOpsBtn">Refresh Telemetry</button>
             </div>
-            <div class="gates-grid" id="evalGatesGrid"></div>
+
+            <div class="ops-kpi-grid" id="opsKpiGrid"></div>
           </div>
 
           <div class="card">
             <div class="card-header">
               <div>
-                <h3 class="card-title">Benchmark Case Breakdown (18 Unified Cases)</h3>
+                <h3 class="card-title">Hardened Container, Middleware &amp; Health Probe Checklist</h3>
+                <p class="card-desc">Production readiness controls active on ClearOps v7.0</p>
               </div>
             </div>
-            <div class="table-wrap">
-              <table class="data-table">
-                <thead>
-                  <tr>
-                    <th>Case</th>
-                    <th>Suite</th>
-                    <th>Scenario</th>
-                    <th>Verdict</th>
-                    <th>Diagnostic Note</th>
-                  </tr>
-                </thead>
-                <tbody id="evalCasesTableBody"></tbody>
-              </table>
-            </div>
+            <div class="gates-grid" id="opsChecklistGrid"></div>
           </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 5: SYSTEM OPS & METRICS -->
-    <section class="tab-panel" id="tab-ops" role="tabpanel">
-      <div class="card">
-        <div class="card-header">
-          <div>
-            <h2 class="card-title">Production Telemetry &amp; Readiness Summary (<code>/metrics/summary</code>)</h2>
-            <p class="card-desc">Live operational metrics across Invoices, HITL Queue, RBAC Pre-Filter, HMAC Webhooks &amp; CI Eval Gate</p>
-          </div>
-          <button type="button" class="btn btn-secondary btn-sm" id="refreshOpsBtn">Refresh Telemetry</button>
-        </div>
-
-        <div class="ops-kpi-grid" id="opsKpiGrid"></div>
-      </div>
-
-      <div class="card">
-        <div class="card-header">
-          <div>
-            <h3 class="card-title">Hardened Container, Middleware &amp; Health Probe Checklist</h3>
-            <p class="card-desc">Production readiness controls active on ClearOps v7.0</p>
-          </div>
-        </div>
-        <div class="gates-grid" id="opsChecklistGrid"></div>
-      </div>
-    </section>
+        </section>
+      </main>
+    </div>
   </div>
 
   <div class="toast-banner" id="toastBanner" role="status" aria-live="polite"></div>
@@ -344,3 +368,4 @@
   <script src="frontend/app.js"></script>
 </body>
 </html>
+
