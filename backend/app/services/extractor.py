@@ -18,6 +18,28 @@ from ..schemas import InvoiceRead, ValidationFlag
 INDIAN_GSTIN_RE = re.compile(
     r"^(0[1-9]|[12][0-9]|3[0-8]|97|99)[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$"
 )
+GST_BASE36_CHARS = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+ROUNDING_TOLERANCE = 0.05
+
+
+def verify_gstin_modulo36_checksum(gstin: str) -> bool:
+    """Verify the 15th character of an Indian GSTIN using standard modulo-36 weighting."""
+    if len(gstin) != 15:
+        return False
+    factor = 1
+    total = 0
+    modulus = len(GST_BASE36_CHARS)
+    for char in gstin[:14]:
+        code_point = GST_BASE36_CHARS.find(char)
+        if code_point < 0:
+            return False
+        digit = factor * code_point
+        factor = 2 if factor == 1 else 1
+        digit = (digit // modulus) + (digit % modulus)
+        total += digit
+    remainder = total % modulus
+    check_code_point = (modulus - remainder) % modulus
+    return gstin[14] == GST_BASE36_CHARS[check_code_point]
 
 SAMPLE_INVOICES: Dict[str, Dict[str, Any]] = {
     "sample_clean_saas": {
@@ -205,8 +227,37 @@ def validate_extracted_invoice(
             )
         )
 
-    # 2. Subtotal + Tax == Total check
-    if sub != 0 and abs((sub + tax) - tot) > 0.50:
+    # 1b. Line-item multiplication & subtotal reconciliation (when line_items provided)
+    line_items = extracted.get("line_items")
+    if isinstance(line_items, list) and line_items:
+        line_sum = 0.0
+        for idx, item in enumerate(line_items, start=1):
+            if not isinstance(item, dict):
+                continue
+            qty = float(item.get("quantity") or 0.0)
+            unit_p = float(item.get("unit_price") or 0.0)
+            amt = float(item.get("amount") or 0.0)
+            expected_amt = round(qty * unit_p, 2)
+            if abs(expected_amt - amt) > ROUNDING_TOLERANCE:
+                flags.append(
+                    ValidationFlag(
+                        code="LINE_ITEM_MATH_MISMATCH",
+                        severity="ERROR",
+                        message=f"Line {idx} qty * unit_price ({expected_amt:,.2f}) != printed amount ({amt:,.2f}).",
+                    )
+                )
+            line_sum += amt
+        if sub != 0 and abs(round(line_sum, 2) - sub) > ROUNDING_TOLERANCE:
+            flags.append(
+                ValidationFlag(
+                    code="SUBTOTAL_MISMATCH",
+                    severity="ERROR",
+                    message=f"Sum of line items ({line_sum:,.2f}) != printed subtotal ({sub:,.2f}).",
+                )
+            )
+
+    # 2. Subtotal + Tax == Total check (0.05 tolerance)
+    if sub != 0 and abs((sub + tax) - tot) > ROUNDING_TOLERANCE:
         flags.append(
             ValidationFlag(
                 code="ARITHMETIC_MISMATCH",
@@ -242,6 +293,14 @@ def validate_extracted_invoice(
                     message=f"Vendor GSTIN '{gstin}' fails 15-character Indian GST format validation.",
                 )
             )
+        elif not verify_gstin_modulo36_checksum(str(gstin).strip().upper()):
+            flags.append(
+                ValidationFlag(
+                    code="GSTIN_CHECKSUM_WARNING",
+                    severity="WARNING",
+                    message=f"GSTIN '{gstin}' matches 15-char format but failed modulo-36 check-digit verification.",
+                )
+            )
 
     # 4. Duplicate invoice number check
     if check_duplicates and inv_no:
@@ -272,7 +331,7 @@ def validate_extracted_invoice(
     has_errors = any(f.severity == "ERROR" for f in flags)
     has_warnings = any(f.severity == "WARNING" for f in flags)
 
-    if any(f.code in ("ARITHMETIC_MISMATCH", "MALFORMED_GSTIN", "DUPLICATE_INVOICE") for f in flags):
+    if any(f.code in ("ARITHMETIC_MISMATCH", "LINE_ITEM_MATH_MISMATCH", "SUBTOTAL_MISMATCH", "MALFORMED_GSTIN", "DUPLICATE_INVOICE") for f in flags):
         status = "REJECTED"
     elif has_errors or has_warnings:
         status = "NEEDS_REVIEW"
@@ -290,6 +349,7 @@ def extract_and_persist_invoice(
     file_bytes: Optional[bytes] = None,
     mime_type: Optional[str] = None,
     check_duplicates: bool = True,
+    idempotency_key: Optional[str] = None,
 ) -> Invoice:
     if sample_id and sample_id in SAMPLE_INVOICES and not raw_text.strip():
         raw_text = SAMPLE_INVOICES[sample_id]["raw_text"]
@@ -310,6 +370,7 @@ def extract_and_persist_invoice(
         confidence_score=float(extracted.get("confidence_score") or 0.94),
         status=route_status,
         validation_flags_json=json.dumps([f.model_dump() for f in flags]),
+        idempotency_key=idempotency_key,
         submitted_by_email=actor.email,
     )
     db.add(inv_row)
@@ -334,7 +395,7 @@ def extract_and_persist_invoice(
     return inv_row
 
 
-def serialize_invoice(row: Invoice) -> InvoiceRead:
+def serialize_invoice(row: Invoice, idempotent_replay: bool = False) -> InvoiceRead:
     flags = [ValidationFlag(**f) for f in json.loads(row.validation_flags_json or "[]")]
     return InvoiceRead(
         id=row.id,
@@ -350,6 +411,8 @@ def serialize_invoice(row: Invoice) -> InvoiceRead:
         confidence_score=row.confidence_score,
         status=row.status,
         validation_flags=flags,
+        idempotency_key=row.idempotency_key,
+        idempotent_replay=idempotent_replay,
         submitted_by_email=row.submitted_by_email,
         reviewed_by_email=row.reviewed_by_email,
         created_at=row.created_at,

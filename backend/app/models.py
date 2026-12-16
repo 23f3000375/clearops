@@ -45,6 +45,7 @@ class Invoice(Base):
     confidence_score: Mapped[float] = mapped_column(Float, default=0.95, nullable=False)
     status: Mapped[str] = mapped_column(String(32), index=True, nullable=False)  # AUTO_APPROVED | NEEDS_REVIEW | REJECTED | APPROVED
     validation_flags_json: Mapped[str] = mapped_column(Text, default="[]", nullable=False)
+    idempotency_key: Mapped[Optional[str]] = mapped_column(String(128), index=True, nullable=True)
     submitted_by_email: Mapped[str] = mapped_column(String(255), index=True, nullable=False)
     reviewed_by_email: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
@@ -151,4 +152,17 @@ class EvalRun(Base):
     release_verdict: Mapped[str] = mapped_column(String(32), index=True, nullable=False)  # RELEASE_APPROVED | RELEASE_BLOCKED
     gates_json: Mapped[str] = mapped_column(Text, default="[]", nullable=False)
     cases_json: Mapped[str] = mapped_column(Text, default="[]", nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
+
+
+class AgentMemory(Base):
+    """Long-term per-vendor memory persisted across HITL workflows (Phase 5 parity)."""
+
+    __tablename__ = "agent_memories"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    vendor_name: Mapped[str] = mapped_column(String(255), index=True, nullable=False)
+    rule_note: Mapped[str] = mapped_column(Text, nullable=False)
+    require_manual_review: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    created_by_email: Mapped[str] = mapped_column(String(255), nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)

@@ -10,12 +10,21 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from ..config import settings
-from ..models import AuditLog, Invoice, User, WorkflowRun
+from ..models import AgentMemory, AuditLog, Invoice, User, WorkflowRun
 from ..schemas import AgentResumeRequest, WorkflowRunRead, WorkflowStep
 from .extractor import SAMPLE_INVOICES, extract_and_persist_invoice
 from .webhooks import dispatch_signed_erp_webhook
 
 FLAGGED_VENDORS = {"quickscale media agency"}
+
+
+def recall_vendor_memories(db: Session, vendor_name: str) -> List[AgentMemory]:
+    """Recall long-term per-vendor review rules persisted from prior HITL decisions."""
+    norm = vendor_name.strip().lower()
+    if not norm:
+        return []
+    rows = list(db.scalars(select(AgentMemory)))
+    return [r for r in rows if r.vendor_name.strip().lower() == norm]
 
 
 def start_hitl_agent_workflow(
@@ -46,14 +55,16 @@ def start_hitl_agent_workflow(
         }
     )
 
-    # Step 2: Vendor & Duplicate Verification
-    is_flagged_vendor = inv.vendor_name.strip().lower() in FLAGGED_VENDORS
+    # Step 2: Vendor & Duplicate Verification + AgentMemory Recall
+    recalled_memories = recall_vendor_memories(db, inv.vendor_name)
+    has_memory_hold = any(m.require_manual_review for m in recalled_memories)
+    is_flagged_vendor = inv.vendor_name.strip().lower() in FLAGGED_VENDORS or has_memory_hold
     steps.append(
         {
             "step": 2,
             "node": "investigate_context",
-            "tool": "lookup_vendor_trust",
-            "summary": f"Vendor trust={'FLAGGED' if is_flagged_vendor else 'VERIFIED'}, flags={len(flags)}",
+            "tool": "lookup_vendor_trust_and_memory",
+            "summary": f"Vendor trust={'FLAGGED' if is_flagged_vendor else 'VERIFIED'}, memories={len(recalled_memories)}, flags={len(flags)}",
             "duration_ms": 2.4,
         }
     )
@@ -190,6 +201,14 @@ def resume_hitl_workflow(
         if inv_row:
             inv_row.status = "REJECTED"
             inv_row.reviewed_by_email = reviewer.email
+        db.add(
+            AgentMemory(
+                vendor_name=run_row.vendor_name,
+                rule_note=f"Prior rejection by {reviewer.email}: {req.feedback[:180]}",
+                require_manual_review=True,
+                created_by_email=reviewer.email,
+            )
+        )
         steps.append(
             {
                 "step": len(steps) + 1,

@@ -60,7 +60,7 @@ def main(argv: List[str] | None = None) -> int:
         failing = [c for c in res.cases if not c["passed"]]
         md_lines.extend(["", f"## Failing Cases ({len(failing)})", ""])
         if not failing:
-            md_lines.append("Zero failures — all 18 Golden Benchmark cases passed.")
+            md_lines.append(f"Zero failures — all {res.total_cases} Golden Benchmark cases passed.")
         else:
             for fc in failing:
                 md_lines.append(f"- **`{fc['case_id']}` ({fc['suite']})** — {fc['title']}: {fc['note']}")

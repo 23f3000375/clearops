@@ -14,7 +14,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import AsyncGenerator, List, Optional
 
-from fastapi import Depends, FastAPI, File, Form, HTTPException, Response, UploadFile, status
+from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, Request, Response, UploadFile, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from sqlalchemy import desc, func, select
@@ -48,6 +48,7 @@ from .services.agent import resume_hitl_workflow, serialize_workflow_run, start_
 from .services.evaluator import run_eval_benchmark, serialize_eval_run
 from .services.extractor import SAMPLE_INVOICES, extract_and_persist_invoice, serialize_invoice
 from .services.rag import answer_policy_question
+from .services.webhooks import verify_hmac_signature
 
 BOOT_MONOTONIC = time.monotonic()
 FRONTEND_DIR = Path(__file__).resolve().parents[2] / "frontend"
@@ -174,9 +175,21 @@ def list_invoice_samples(_user: User = Depends(get_current_user)) -> list:
 @app.post("/api/v1/invoices/extract", response_model=InvoiceRead, status_code=status.HTTP_201_CREATED, tags=["Invoices"])
 def extract_invoice_json(
     req: InvoiceExtractRequest,
+    idempotency_key: Optional[str] = Header(default=None, alias="Idempotency-Key"),
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> InvoiceRead:
+    cleaned_idem = idempotency_key.strip()[:128] if (idempotency_key and idempotency_key.strip()) else None
+    if cleaned_idem:
+        existing = db.scalar(
+            select(Invoice).where(
+                Invoice.submitted_by_email == current_user.email,
+                Invoice.idempotency_key == cleaned_idem,
+            )
+        )
+        if existing is not None:
+            return serialize_invoice(existing, idempotent_replay=True)
+
     if not req.sample_id and not (req.raw_text and req.raw_text.strip()):
         raise HTTPException(status_code=422, detail="Provide either 'sample_id' or 'raw_text'.")
     row = extract_and_persist_invoice(
@@ -184,6 +197,7 @@ def extract_invoice_json(
         actor=current_user,
         raw_text=req.raw_text or "",
         sample_id=req.sample_id,
+        idempotency_key=cleaned_idem,
     )
     return serialize_invoice(row)
 
@@ -192,9 +206,21 @@ def extract_invoice_json(
 async def upload_invoice_file(
     file: UploadFile = File(...),
     notes: Optional[str] = Form(default=""),
+    idempotency_key: Optional[str] = Header(default=None, alias="Idempotency-Key"),
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> InvoiceRead:
+    cleaned_idem = idempotency_key.strip()[:128] if (idempotency_key and idempotency_key.strip()) else None
+    if cleaned_idem:
+        existing = db.scalar(
+            select(Invoice).where(
+                Invoice.submitted_by_email == current_user.email,
+                Invoice.idempotency_key == cleaned_idem,
+            )
+        )
+        if existing is not None:
+            return serialize_invoice(existing, idempotent_replay=True)
+
     raw_bytes = await file.read()
     decoded_hint = notes or ""
     if file.content_type and ("text" in file.content_type or (file.filename or "").endswith((".txt", ".json", ".csv"))):
@@ -208,6 +234,7 @@ async def upload_invoice_file(
         raw_text=decoded_hint,
         file_bytes=raw_bytes,
         mime_type=file.content_type or "application/pdf",
+        idempotency_key=cleaned_idem,
     )
     return serialize_invoice(row)
 
@@ -340,6 +367,22 @@ def list_ai_eval_runs(
 ) -> List[EvalRunRead]:
     rows = list(db.scalars(select(EvalRun).order_by(desc(EvalRun.created_at), desc(EvalRun.id)).limit(12)))
     return [serialize_eval_run(r) for r in rows]
+
+
+@app.post("/api/v1/mock-erp/receive", tags=["Webhooks"])
+async def mock_erp_webhook_receiver(
+    request: Request,
+    x_clearops_signature: str = Header(default="", alias="X-ClearOps-Signature"),
+    x_clearops_event: str = Header(default="", alias="X-ClearOps-Event"),
+    db: Session = Depends(get_db),
+) -> dict:
+    """Built-in Mock ERP receiver verifying HMAC-SHA256 webhook signatures."""
+    raw_body = await request.body()
+    endpoint = db.scalar(select(WebhookEndpoint).where(WebhookEndpoint.is_active.is_(True)).limit(1))
+    secret = endpoint.signing_secret if endpoint else "whsec_clearops_erp_hmac_2026"
+    if not verify_hmac_signature(secret, raw_body, x_clearops_signature):
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid HMAC-SHA256 webhook signature.")
+    return {"verified": True, "event": x_clearops_event, "bytes_received": len(raw_body)}
 
 
 # ---------------------------------------------------------------------------

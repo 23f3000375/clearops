@@ -61,6 +61,8 @@ class InvoiceRead(BaseModel):
     confidence_score: float
     status: str
     validation_flags: List[ValidationFlag]
+    idempotency_key: Optional[str] = None
+    idempotent_replay: bool = False
     submitted_by_email: str
     reviewed_by_email: Optional[str] = None
     created_at: datetime

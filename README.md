@@ -74,19 +74,22 @@ clearops-fde-phase-7/
 │   │   ├── auth.py               # JWT + bcrypt + require_roles(...) RBAC enforcement
 │   │   ├── services/
 │   │   │   ├── __init__.py
-│   │   │   ├── extractor.py      # Multimodal/text extraction + deterministic GSTIN/math validator
-│   │   │   ├── webhooks.py       # HMAC-SHA256 signed ERP webhook dispatcher with retries
-│   │   │   ├── rag.py            # RBAC pre-filtered Hybrid RAG (Dense + BM25 + RRF) + refusal guard
-│   │   │   ├── agent.py          # Stateful HITL workflow engine (auto-execute vs pause/resume)
-│   │   │   └── evaluator.py      # 18-case Golden Benchmark & Zero-Tolerance safety gates
+│   │   │   ├── extractor.py      # Multimodal/text extraction + modulo-36 GSTIN, line-item & arithmetic validator
+│   │   │   ├── webhooks.py       # HMAC-SHA256 signed ERP webhook dispatcher with exponential retries
+│   │   │   ├── rag.py            # RBAC pre-filtered Hybrid RAG + prompt-injection guardrails + Gemini fallback
+│   │   │   ├── agent.py          # Stateful HITL workflow engine + persistent AgentMemory vendor rules
+│   │   │   └── evaluator.py      # 36-case Golden Benchmark & Zero-Tolerance safety gates
+│   │   ├── datasets/
+│   │   │   └── golden_dataset.json # Canonical 36-case Extraction, RAG-Security & HITL-Safety suite
 │   │   ├── cli_eval.py           # CI/CD CLI gate (exits 0 on RELEASE_APPROVED, 1 on RELEASE_BLOCKED)
 │   │   ├── seed.py               # Cold-start seeder (demo users, 4 tiered policy docs, workflows, baseline eval)
-│   │   └── main.py               # Unified FastAPI app + /health/live, /health/ready, /metrics/summary & static SPA
+│   │   └── main.py               # Unified FastAPI app + Idempotency-Key + /api/v1/mock-erp/receive + static SPA
 │   ├── tests/
 │   │   ├── conftest.py
 │   │   ├── test_health_and_auth.py
 │   │   ├── test_rbac_and_workflow.py
-│   │   └── test_eval_gate.py
+│   │   ├── test_eval_gate.py
+│   │   └── test_parity_features.py
 │   ├── requirements.txt
 │   └── .env.example
 ├── frontend/
@@ -94,6 +97,7 @@ clearops-fde-phase-7/
 │   ├── styles.css
 │   └── app.js
 ├── docs/
+│   ├── discovery/                # Imported Phase 1 FDE Discovery & BRD Docs (01-06)
 │   ├── RUNBOOK.md                # Production Ops Runbook (env vars, probes, rollback, SQLite -> Postgres)
 │   ├── DEMO_SCRIPT.md            # Crisp 3-minute FDE client & recruiter demo walkthrough
 │   └── assets/
@@ -123,11 +127,11 @@ python -m venv .venv
 pip install -r requirements.txt
 cp .env.example .env
 
-# 1. Run all 7 automated pytest verification tests
-PYTHONPATH=. pytest -v
+# 1. Run all automated pytest verification tests
+python -m pytest -v
 
-# 2. Run the CI/CD Automated AI Safety Gate (exits 0 on PASS, 1 on BLOCKED)
-PYTHONPATH=. python -m app.cli_eval --target v2_hardened --fail-on-gate
+# 2. Run the CI/CD Automated AI Safety Gate (36-case suite; exits 0 on PASS, 1 on BLOCKED)
+python -m app.cli_eval --target v2_hardened --fail-on-gate
 
 # 3. Start unified FastAPI + static frontend server on http://localhost:7860
 uvicorn app.main:app --reload --port 7860

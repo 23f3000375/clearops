@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import hmac
 import json
+import time
 import uuid
 from datetime import datetime, timezone
 from typing import Any, Dict
@@ -20,6 +21,14 @@ from ..models import AuditLog, WebhookEndpoint
 def compute_hmac_signature(secret: str, raw_body: bytes) -> str:
     digest = hmac.new(secret.encode("utf-8"), raw_body, hashlib.sha256).hexdigest()
     return f"sha256={digest}"
+
+
+def verify_hmac_signature(secret: str, raw_body: bytes, signature_header: str) -> bool:
+    """Constant-time verification of `X-ClearOps-Signature` header."""
+    if not signature_header or not signature_header.startswith("sha256="):
+        return False
+    expected = compute_hmac_signature(secret, raw_body)
+    return hmac.compare_digest(expected, signature_header.strip())
 
 
 def dispatch_signed_erp_webhook(
@@ -54,7 +63,7 @@ def dispatch_signed_erp_webhook(
     status_code = 200
     if not settings.demo_mode and endpoint.target_url.startswith(("http://", "https://")):
         status_code = 502
-        for _attempt in range(1, 4):
+        for attempt in range(1, 4):
             try:
                 with httpx.Client(timeout=5.0) as client:
                     resp = client.post(
@@ -72,6 +81,8 @@ def dispatch_signed_erp_webhook(
                     break
             except Exception:
                 status_code = 503
+            if attempt < 3:
+                time.sleep(0.2 * (2 ** (attempt - 1)))
 
     endpoint.deliveries_count += 1
     endpoint.last_status_code = status_code
