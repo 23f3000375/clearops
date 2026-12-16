@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session
 from ..config import settings
 from ..models import AuditLog, Invoice, User
 from ..schemas import InvoiceRead, ValidationFlag
+from .llm import call_llm_with_fallback
 
 INDIAN_GSTIN_RE = re.compile(
     r"^(0[1-9]|[12][0-9]|3[0-8]|97|99)[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$"
@@ -110,44 +111,21 @@ def parse_invoice_payload(
         except json.JSONDecodeError:
             pass
 
-    if settings.gemini_api_key and not settings.demo_mode:
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/{settings.gemini_model}:generateContent"
-        parts: List[Dict[str, Any]] = [
-            {
-                "text": (
-                    "Extract structured invoice JSON with keys: vendor_name, vendor_tax_id (or null), "
-                    "invoice_number, invoice_date (YYYY-MM-DD), category, subtotal (float), tax_amount (float), "
-                    "total_amount (float), currency (INR|USD|EUR), confidence_score (0.0-1.0).\n"
-                    f"Text context:\n{cleaned[:5000]}"
-                )
-            }
-        ]
-        if file_bytes and mime_type:
-            parts.append(
-                {
-                    "inlineData": {
-                        "mimeType": mime_type,
-                        "data": base64.b64encode(file_bytes).decode("ascii"),
-                    }
-                }
-            )
-        try:
-            with httpx.Client(timeout=settings.llm_timeout_seconds) as client:
-                resp = client.post(
-                    url,
-                    params={"key": settings.gemini_api_key},
-                    json={
-                        "contents": [{"role": "user", "parts": parts}],
-                        "generationConfig": {"temperature": 0.0, "responseMimeType": "application/json"},
-                    },
-                )
-            if resp.status_code == 200:
-                cands = resp.json().get("candidates") or []
-                if cands:
-                    txt = "".join(p.get("text", "") for p in cands[0].get("content", {}).get("parts", []))
-                    return json.loads(txt)
-        except Exception:
-            pass
+    if not settings.demo_mode:
+        prompt = (
+            "Extract structured invoice JSON with keys: vendor_name, vendor_tax_id (or null), "
+            "invoice_number, invoice_date (YYYY-MM-DD), category, subtotal (float), tax_amount (float), "
+            "total_amount (float), currency (INR|USD|EUR), confidence_score (0.0-1.0).\n"
+            f"Text context:\n{cleaned[:5000]}"
+        )
+        llm_txt = call_llm_with_fallback(prompt, file_bytes=file_bytes, mime_type=mime_type, json_mode=True)
+        if llm_txt:
+            try:
+                parsed = json.loads(llm_txt)
+                if isinstance(parsed, dict):
+                    return parsed
+            except json.JSONDecodeError:
+                pass
 
     # Deterministic normalizer (handles OCR O/0 confusion in numbers & standard labels)
     ocr_norm = re.sub(r"(?<=\d)[Oo]|(?<=[.,])[Oo][Oo]", lambda m: "0" * len(m.group(0)), cleaned)

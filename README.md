@@ -137,9 +137,12 @@ python -m app.cli_eval --target v2_hardened --fail-on-gate
 uvicorn app.main:app --reload --port 7860
 ```
 
-## Free-Tier Cloud Deployment Guide
+## Free-Tier Cloud Deployment & Forking Guide
 
-1. **Render (One-Click Blueprint)**: Connect your GitHub repo in Render -> **New +** -> **Blueprint** -> Render automatically detects `render.yaml`, builds `Dockerfile`, configures `/health/ready`, and deploys the full unified backend + frontend on a single HTTPS URL. (Optional: add `GEMINI_API_KEY` and set `DEMO_MODE=false` in Render Environment to switch from deterministic `DEMO MODE` to `LIVE GEMINI AI`).
+> [!NOTE]
+> **Using Free-Tier API Keys?** The hosted live demo runs on free-tier LLM API keys (`Gemini` -> `Groq/OpenRouter` -> deterministic fallback). If you experience rate limits, quota exhaustion, or cold-start delays on the live demo, **fork [`23f3000375/clearops`](https://github.com/23f3000375/clearops)** and run it locally or deploy your own instance with your own API keys in `backend/.env` (`GEMINI_API_KEY`, `GEMINI_API_KEY_BACKUP`, `OPENROUTER_API_KEY`, `OPENROUTER_API_KEY_BACKUP`, and `DEMO_MODE=false`).
+
+1. **Render (One-Click Blueprint)**: Connect your forked GitHub repo in Render -> **New +** -> **Blueprint** -> Render automatically detects `render.yaml`, builds `Dockerfile`, configures `/health/ready`, and deploys the full unified backend + frontend on a single HTTPS URL. Add your own `GEMINI_API_KEY` / `OPENROUTER_API_KEY` and set `DEMO_MODE=false` in Render Environment to enable live AI (or keep `DEMO_MODE=true` for zero-key deterministic mode).
 2. **Hugging Face Spaces (Docker SDK)**: Create a new Space selecting **Docker** (`Blank`), push this repository (already pre-configured for `PORT=7860` and non-root `uid 1000`), and the unified app boots immediately.
 3. **GitHub Pages / Vercel (Static Frontend)**: Root `index.html` and `frontend/` include an offline-capable unified engine so static previews work instantly while allowing an optional remote `https://` FastAPI URL override.
 

@@ -27,7 +27,11 @@ class Settings(BaseSettings):
     jwt_algorithm: str = "HS256"
     jwt_expire_minutes: int = Field(default=720, validation_alias="JWT_EXPIRE_MINUTES")
     gemini_api_key: str = Field(default="", validation_alias="GEMINI_API_KEY")
-    gemini_model: str = Field(default="gemini-2.5-flash", validation_alias="GEMINI_MODEL")
+    gemini_api_key_backup: str = Field(default="", validation_alias="GEMINI_API_KEY_BACKUP")
+    gemini_model: str = Field(default="gemini-flash-latest", validation_alias="GEMINI_MODEL")
+    openrouter_api_key: str = Field(default="", validation_alias="OPENROUTER_API_KEY")
+    openrouter_api_key_backup: str = Field(default="", validation_alias="OPENROUTER_API_KEY_BACKUP")
+    openrouter_model: str = Field(default="openai/gpt-oss-20b", validation_alias="OPENROUTER_MODEL")
     demo_mode: bool = Field(default=True, validation_alias="DEMO_MODE")
     allowed_origins: str = Field(default="*", validation_alias="ALLOWED_ORIGINS")
     rate_limit_rpm: int = Field(default=60, ge=5, le=10000, validation_alias="RATE_LIMIT_RPM")

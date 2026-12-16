@@ -47,6 +47,7 @@ from .seed import seed_unified_database
 from .services.agent import resume_hitl_workflow, serialize_workflow_run, start_hitl_agent_workflow
 from .services.evaluator import run_eval_benchmark, serialize_eval_run
 from .services.extractor import SAMPLE_INVOICES, extract_and_persist_invoice, serialize_invoice
+from .services.llm import has_configured_llm_keys
 from .services.rag import answer_policy_question
 from .services.webhooks import verify_hmac_signature
 
@@ -104,7 +105,7 @@ def health_ready(response: Response) -> HealthReadyResponse:
     return HealthReadyResponse(
         status="ok" if db_ok else "degraded",
         db_ok=db_ok,
-        demo_mode=settings.demo_mode and not bool(settings.gemini_api_key),
+        demo_mode=settings.demo_mode or not has_configured_llm_keys(),
         environment=settings.environment,
         version=settings.version,
         uptime_seconds=uptime,
@@ -137,7 +138,7 @@ def metrics_summary(db: Session = Depends(get_db)) -> OpsMetricsSummary:
         latest_eval_target=latest_eval.target_version if latest_eval else "v1_baseline",
         latest_eval_pass_rate=latest_eval.overall_pass_rate if latest_eval else 0.0,
         latest_eval_verdict=latest_eval.release_verdict if latest_eval else "UNRUN",
-        demo_mode=settings.demo_mode or not bool(settings.gemini_api_key),
+        demo_mode=settings.demo_mode or not has_configured_llm_keys(),
         version=settings.version,
         uptime_seconds=round(time.monotonic() - BOOT_MONOTONIC, 2),
     )
