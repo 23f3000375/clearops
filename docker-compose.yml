@@ -1,0 +1,27 @@
+services:
+  clearops-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: clearops-unified-prod
+    ports:
+      - "7860:7860"
+    environment:
+      ENVIRONMENT: production
+      DATABASE_URL: sqlite:////data/clearops_unified.db
+      JWT_SECRET: ${JWT_SECRET:-clearops-local-compose-secret-change-in-cloud}
+      DEMO_MODE: ${DEMO_MODE:-true}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      RATE_LIMIT_RPM: ${RATE_LIMIT_RPM:-120}
+    volumes:
+      - clearops_sqlite_data:/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request, sys; r = urllib.request.urlopen('http://127.0.0.1:7860/health/ready', timeout=4); sys.exit(0 if r.status == 200 else 1)"]
+      interval: 20s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  clearops_sqlite_data:

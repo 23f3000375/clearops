@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: clearops-unified-enterprise-ai
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health/ready
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: PORT
+        value: "7860"
+      - key: DEMO_MODE
+        value: "true"
+      - key: DATABASE_URL
+        value: sqlite:////data/clearops_unified.db
+      - key: RATE_LIMIT_RPM
+        value: "60"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: GEMINI_API_KEY
+        sync: false
