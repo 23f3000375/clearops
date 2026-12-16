@@ -1,6 +1,6 @@
 # ClearOps — Phase 7: Production Unified Enterprise AI Platform, Docker, Cloud Infra & CI/CD AI Eval Gates
 
-[![ClearOps CI/CD & AI Eval Safety Gate](https://github.com/23f3000375/clearops-fde-phase-7/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/23f3000375/clearops-fde-phase-7/actions/workflows/ci-cd.yml)
+[![ClearOps CI/CD & AI Eval Safety Gate](https://github.com/23f3000375/clearops/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/23f3000375/clearops/actions/workflows/ci-cd.yml)
 ![Version](https://img.shields.io/badge/ClearOps-v7.0.0_Production-2D5A4C)
 ![License](https://img.shields.io/badge/License-MIT-blue)
 
@@ -19,7 +19,7 @@
 | **Phase 4** | Permission-Aware Enterprise Policy RAG, Citations & Observability | [23f3000375/clearops-fde-phase-4](https://github.com/23f3000375/clearops-fde-phase-4) | [Live App](https://23f3000375.github.io/clearops-fde-phase-4/) | Completed |
 | **Phase 5** | Agentic Workflows — LangGraph, SQLite HITL Checkpoints & Memory | [23f3000375/clearops-fde-phase-5](https://github.com/23f3000375/clearops-fde-phase-5) | [Live App](https://23f3000375.github.io/clearops-fde-phase-5/) | Completed |
 | **Phase 6** | AI Evaluations — 36-Case Golden Dataset, Safety Gates & Diffs | [23f3000375/clearops-fde-phase-6](https://github.com/23f3000375/clearops-fde-phase-6) | [Live App](https://23f3000375.github.io/clearops-fde-phase-6/) | Completed |
-| **Phase 7** | **Production Full-Stack Unified App, Docker, Cloud & CI/CD Gates** | **[23f3000375/clearops-fde-phase-7](https://github.com/23f3000375/clearops-fde-phase-7)** | **[Live Unified App](https://23f3000375.github.io/clearops-fde-phase-7/)** | **Completed** |
+| **Phase 7** | **Production Full-Stack Unified App, Docker, Cloud & CI/CD Gates** | **[23f3000375/clearops](https://github.com/23f3000375/clearops)** | **[Live App (Render)](https://clearops-unified-enterprise-ai.onrender.com)** · [GitHub Pages](https://23f3000375.github.io/clearops/) | **Completed** |
 
 ## Production Architecture & CI/CD Release Pipeline
 

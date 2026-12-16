@@ -372,6 +372,8 @@
     return DEMO_USERS[store.activeRole] || DEMO_USERS.APPROVER;
   }
 
+  var DEFAULT_REMOTE_API = "https://clearops-unified-enterprise-ai.onrender.com";
+
   function resolveApiBase() {
     var inp = document.getElementById("apiOverrideInput");
     var custom = inp ? inp.value.trim().replace(/\/+$/, "") : "";
@@ -381,7 +383,10 @@
     }
     if (IS_CANVAS_SAFE) return "";
     var loc = window.location;
-    if (loc && (loc.protocol === "http:" || loc.protocol === "https:") && loc.hostname.indexOf("github.io") < 0) {
+    if (loc && (loc.protocol === "http:" || loc.protocol === "https:")) {
+      if (loc.hostname.indexOf("github.io") >= 0) {
+        return DEFAULT_REMOTE_API;
+      }
       return loc.origin;
     }
     return "";
